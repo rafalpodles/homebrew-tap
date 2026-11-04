@@ -21,11 +21,16 @@ cask "board-planner-worker" do
   uninstall quit:   "com.boardplanner.menubar",
             script: {
               executable:   "/usr/bin/pkill",
-              args:         ["-TERM", "-f", "#{appdir}/Board Planner Worker.app/Contents/Resources/worker/main.js"],
+              args:         ["-TERM", "-f", "node #{appdir}/Board Planner Worker.app/Contents/Resources/worker/main.js$"],
               must_succeed: false,
             }
 
-  zap trash: "~/Library/Preferences/com.boardplanner.menubar.plist"
+  zap trash: [
+    "~/Library/Caches/com.boardplanner.menubar",
+    "~/Library/HTTPStorages/com.boardplanner.menubar",
+    "~/Library/Preferences/com.boardplanner.menubar.plist",
+    "~/Library/Saved Application State/com.boardplanner.menubar.savedState",
+  ]
 
   caveats <<~EOS
     Open Board Planner Worker from Applications; it lives in the menu bar.

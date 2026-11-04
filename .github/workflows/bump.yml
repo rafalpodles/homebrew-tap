@@ -41,8 +41,9 @@ jobs:
           set -euo pipefail
           CASK=Casks/board-planner-worker.rb
           sed -i -E "s/^  version \"[^\"]+\"/  version \"$VERSION\"/; s/^  sha256 \"[0-9a-f]{64}\"/  sha256 \"$SHA\"/" "$CASK"
+          grep -qxF "  version \"$VERSION\"" "$CASK" || { echo "::error::the cask's version line was not updated"; exit 1; }
+          grep -qxF "  sha256 \"$SHA\"" "$CASK" || { echo "::error::the cask's sha256 line was not updated"; exit 1; }
           if git diff --quiet; then echo "already at $VERSION"; exit 0; fi
-          grep -q "version \"$VERSION\"" "$CASK" && grep -q "sha256 \"$SHA\"" "$CASK"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "board-planner-worker $VERSION"
