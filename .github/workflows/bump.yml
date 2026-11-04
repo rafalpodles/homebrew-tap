@@ -1,0 +1,49 @@
+name: Follow the latest release
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the latest release and its checksum
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="$(gh release view --repo rafalpodles/board-planner --json tagName -q .tagName)"
+          VERSION="${TAG#v}"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::unexpected tag $TAG"; exit 1; }
+          gh release download "$TAG" --repo rafalpodles/board-planner --pattern SHA256SUMS --output "$RUNNER_TEMP/SHA256SUMS"
+          SHA="$(awk -v f="board-planner-menubar-$VERSION.zip" '$2 == f { print $1 }' "$RUNNER_TEMP/SHA256SUMS")"
+          [[ "$SHA" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::no checksum for board-planner-menubar-$VERSION.zip"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Update the cask
+        env:
+          VERSION: ${{ steps.latest.outputs.version }}
+          SHA: ${{ steps.latest.outputs.sha }}
+        run: |
+          set -euo pipefail
+          CASK=Casks/board-planner-worker.rb
+          sed -i -E "s/^  version \"[^\"]+\"/  version \"$VERSION\"/; s/^  sha256 \"[0-9a-f]{64}\"/  sha256 \"$SHA\"/" "$CASK"
+          if git diff --quiet; then echo "already at $VERSION"; exit 0; fi
+          grep -q "version \"$VERSION\"" "$CASK" && grep -q "sha256 \"$SHA\"" "$CASK"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "board-planner-worker $VERSION"
+          git push
