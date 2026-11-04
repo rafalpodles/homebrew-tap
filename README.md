@@ -1,8 +1,12 @@
 # Board Planner Homebrew tap
 
 ```bash
-brew install --cask rafalpodles/tap/board-planner-worker
+brew tap rafalpodles/tap
+brew trust --cask rafalpodles/tap/board-planner-worker
+brew install --cask board-planner-worker
 ```
+
+Homebrew loads a cask from a third-party tap only once you trust it, hence the second line.
 
 Installs **Board Planner Worker**, the menu bar app that runs [Board Planner](https://board-planner.com) tasks with a coding agent on this Mac. It is signed and notarised, and carries the worker inside it. Homebrew installs `node` with it, because the worker is a Node.js program.
 
