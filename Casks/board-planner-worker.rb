@@ -21,7 +21,10 @@ cask "board-planner-worker" do
   uninstall quit:   "com.boardplanner.menubar",
             script: {
               executable:   "/usr/bin/pkill",
-              args:         ["-TERM", "-f", "node #{appdir}/Board Planner Worker.app/Contents/Resources/worker/main.js$"],
+              args:         [
+                "-TERM", "-f",
+                "node #{appdir}/Board Planner Worker.app/Contents/Resources/worker/main.js$"
+              ],
               must_succeed: false,
             }
 
