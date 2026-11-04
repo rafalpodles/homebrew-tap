@@ -4,7 +4,7 @@ cask "board-planner-worker" do
 
   url "https://github.com/rafalpodles/board-planner/releases/download/v#{version}/board-planner-menubar-#{version}.zip"
   name "Board Planner Worker"
-  desc "Menu bar app that runs Board Planner tasks with a coding agent on this Mac"
+  desc "Menu bar app that runs Board Planner tasks with a coding agent"
   homepage "https://board-planner.com/docs/ai/execution-workers/"
 
   livecheck do
@@ -13,7 +13,7 @@ cask "board-planner-worker" do
   end
 
   depends_on formula: "node"
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "Board Planner Worker.app"
 
