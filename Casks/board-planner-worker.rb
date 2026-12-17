@@ -1,6 +1,6 @@
 cask "board-planner-worker" do
-  version "1.17.0"
-  sha256 "f18d127028ca3621def6462520be90efe13a1f6f2432a978a4ed4d70e34562c3"
+  version "1.18.0"
+  sha256 "a80a0d0b854ce61bd3b11c1567f1eaa7b24933244ccc3bb4582affeeba5ef17a"
 
   url "https://github.com/rafalpodles/board-planner/releases/download/v#{version}/board-planner-menubar-#{version}.zip"
   name "Board Planner Worker"
